@@ -1,0 +1,115 @@
+// prisma/schema.prisma
+// Run: npx prisma migrate dev --name init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── Shopify Session Storage ───────────────────────────────
+model Session {
+  id          String    @id
+  shop        String
+  state       String
+  isOnline    Boolean   @default(false)
+  scope       String?
+  expires     DateTime?
+  accessToken String
+  userId      BigInt?
+  firstName   String?
+  lastName    String?
+  email       String?
+  accountOwner Boolean  @default(false)
+  locale      String?
+  collaborator Boolean? @default(false)
+  emailVerified Boolean? @default(false)
+}
+
+// ─── Slideshow ─────────────────────────────────────────────
+model Slideshow {
+  id        String   @id @default(cuid())
+  shop      String                        // mystore.myshopify.com
+  name      String
+  layout    Layout   @default(FULLSCREEN)
+  status    Status   @default(DRAFT)
+  tag       String?
+  accent    String   @default("#6f5ef0")
+  font      String   @default("Syne")
+
+  // scheduling
+  goLiveAt  DateTime?
+  expireAt  DateTime?
+
+  // settings JSON blob (transition, speed, autoplay, etc.)
+  settings  Json     @default("{}")
+
+  slides    Slide[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([shop])
+}
+
+// ─── Slide ─────────────────────────────────────────────────
+model Slide {
+  id          String    @id @default(cuid())
+  slideshowId String
+  slideshow   Slideshow @relation(fields: [slideshowId], references: [id], onDelete: Cascade)
+
+  order       Int
+  imageUrl    String?
+  shopifyImageId String?   // Shopify CDN file ID when uploaded via Files API
+  link        String?
+  linkTarget  String    @default("_self")
+  alt         String?
+  caption     String?
+  fit         String    @default("cover")
+  position    String    @default("center")
+
+  // CSS filter adjustments stored as JSON
+  adjustments Json      @default("{\"brightness\":100,\"contrast\":100,\"saturation\":100,\"blur\":0}")
+
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([slideshowId])
+}
+
+// ─── Store Settings ────────────────────────────────────────
+model StoreSettings {
+  id             String  @id @default(cuid())
+  shop           String  @unique
+  defaultLayout  Layout  @default(FULLSCREEN)
+  defaultTransition String @default("fade")
+  defaultSpeed   Int     @default(3500)
+  plan           Plan    @default(STARTER)
+  planExpiresAt  DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+// ─── Enums ─────────────────────────────────────────────────
+enum Layout {
+  MARQUEE
+  FULLSCREEN
+  FILMSTRIP
+  MOSAIC
+  CAROUSEL
+  LOGOBAND
+}
+
+enum Status {
+  DRAFT
+  LIVE
+  SCHEDULED
+}
+
+enum Plan {
+  STARTER
+  PRO
+  AGENCY
+}

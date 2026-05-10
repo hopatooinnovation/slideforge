@@ -1,0 +1,48 @@
+# shopify.app.toml
+# Shopify CLI configuration file
+# Docs: https://shopify.dev/docs/apps/tools/cli/configuration
+
+name = "SlideForge Pro"
+client_id = "your_api_key_here"
+application_url = "https://your-app.vercel.app"
+embedded = true
+
+[access_scopes]
+scopes = "read_products,write_products,read_themes,write_themes,read_files,write_files,read_script_tags,write_script_tags"
+
+[auth]
+redirect_urls = [
+  "https://your-app.vercel.app/api/auth/callback",
+  "http://localhost:3000/api/auth/callback"
+]
+
+[webhooks]
+api_version = "2024-01"
+
+  [[webhooks.subscriptions]]
+  topics = ["app/uninstalled"]
+  uri = "/api/webhooks"
+
+  [[webhooks.subscriptions]]
+  topics = ["customers/data_request"]
+  uri = "/api/webhooks"
+
+  [[webhooks.subscriptions]]
+  topics = ["customers/redact"]
+  uri = "/api/webhooks"
+
+  [[webhooks.subscriptions]]
+  topics = ["shop/redact"]
+  uri = "/api/webhooks"
+
+[pos]
+embedded = false
+
+[build]
+automatically_update_urls_on_dev = true
+dev_store_url = "your-dev-store.myshopify.com"
+
+[app_proxy]
+url = "https://your-app.vercel.app/api/public"
+subpath = "slideforge"
+prefix = "apps"
